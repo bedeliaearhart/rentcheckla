@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Is your LA rent increase legal? Six questions, and RentCheck LA tells you which of three rent laws covers your unit and whether the number you were handed is over the cap.">
+  <meta property="og:title" content="RentCheck LA">
+  <meta property="og:description" content="Six questions to find out whether your Los Angeles rent increase is over the legal cap.">
+  <meta property="og:type" content="website">
+  <title>RentCheck LA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --ground:#E9EAE4;
+  --surface:#FCFCFA;
+  --surface-2:#F2F3ED;
+  --ink:#16181A;
+  --muted:#585E56;
+  --faint:#7C8279;
+  --rule:#C9CCC2;
+  --rule-strong:#9AA095;
+  --allow:#0E6B3F;
+  --allow-wash:#DCEBE1;
+  --deny:#A82018;
+  --deny-wash:#F3DEDB;
+  --caution:#7E610A;
+  --caution-wash:#F0E7CD;
+  --lock:#2C3A4A;
+  --lock-ink:#FCFCFA;
+  --shadow:0 1px 2px rgba(22,24,26,.06),0 8px 24px -16px rgba(22,24,26,.28);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#121410;
+    --surface:#1B1E19;
+    --surface-2:#232722;
+    --ink:#E8E9E2;
+    --muted:#A2A89C;
+    --faint:#848B7E;
+    --rule:#2F342C;
+    --rule-strong:#4A5045;
+    --allow:#5BC98C;
+    --allow-wash:#16301F;
+    --deny:#F2776A;
+    --deny-wash:#361A17;
+    --caution:#DCB553;
+    --caution-wash:#332A11;
+    --lock:#9FB6CC;
+    --lock-ink:#121410;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#121410;
+  --surface:#1B1E19;
+  --surface-2:#232722;
+  --ink:#E8E9E2;
+  --muted:#A2A89C;
+  --faint:#848B7E;
+  --rule:#2F342C;
+  --rule-strong:#4A5045;
+  --allow:#5BC98C;
+  --allow-wash:#16301F;
+  --deny:#F2776A;
+  --deny-wash:#361A17;
+  --caution:#DCB553;
+  --caution-wash:#332A11;
+  --lock:#9FB6CC;
+    --lock-ink:#121410;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Newsreader",Georgia,"Times New Roman",serif;
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px 96px}
+
+/* ---------- signage vocabulary ---------- */
+.sig{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  font-size:.78rem;
+  line-height:1.2;
+}
+.num{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+header.mast{
+  border-bottom:2px solid var(--ink);
+  margin-bottom:34px;
+  padding:38px 0 14px;
+}
+.mast-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  font-size:clamp(2.6rem,9vw,3.9rem);
+  line-height:.92;
+  margin:0;
+  text-wrap:balance;
+}
+h1 .thin{font-weight:500;color:var(--muted)}
+.mast-meta{text-align:right;color:var(--muted)}
+.mast-meta div+div{margin-top:3px}
+.deck{
+  margin:18px 0 0;
+  font-size:1.14rem;
+  color:var(--muted);
+  max-width:60ch;
+  line-height:1.55;
+}
+
+/* ---------- ladder ---------- */
+.ladder{
+  display:grid;
+  gap:0;
+  border:1px solid var(--rule);
+  border-radius:3px;
+  overflow:hidden;
+  background:var(--surface);
+  margin:30px 0 8px;
+}
+.rung{
+  display:grid;
+  grid-template-columns:34px 1fr auto;
+  align-items:center;
+  gap:14px;
+  padding:11px 14px;
+  border-bottom:1px solid var(--rule);
+  color:var(--faint);
+  transition:background .18s ease,color .18s ease;
+}
+.rung:last-child{border-bottom:0}
+.rung .tier{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem;
+  font-weight:600;
+  color:var(--faint);
+}
+.rung .who{font-size:.97rem}
+.rung .cap{font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:500}
+.rung.on{background:var(--allow-wash);color:var(--ink)}
+.rung.on .tier,.rung.on .cap{color:var(--allow)}
+.rung.on .who{font-weight:600}
+.ladder-note{font-size:.85rem;color:var(--faint);margin:0 0 30px}
+
+/* ---------- form ---------- */
+form{display:grid;gap:22px;margin:0}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}
+legend{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.09em;font-size:.8rem;
+  color:var(--ink);
+  padding:0 0 8px;
+  border-bottom:1px solid var(--rule-strong);
+  width:100%;
+  margin-bottom:4px;
+}
+.field{display:grid;gap:6px}
+.field label{font-size:.96rem;font-weight:500}
+.field .hint{font-size:.83rem;color:var(--faint);line-height:1.45}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.pair{grid-template-columns:1fr}}
+select,input[type="number"],input[type="date"],input[type="text"]{
+  font-family:"Newsreader",Georgia,serif;
+  font-size:1rem;
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--rule-strong);
+  border-radius:3px;
+  padding:9px 11px;
+  width:100%;
+  appearance:none;
+}
+input[type="number"]{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+select{
+  background-image:linear-gradient(45deg,transparent 49%,var(--muted) 50%),linear-gradient(-45deg,transparent 49%,var(--muted) 50%);
+  background-size:6px 6px,6px 6px;
+  background-position:calc(100% - 18px) 17px,calc(100% - 12px) 17px;
+  background-repeat:no-repeat;
+  padding-right:38px;
+}
+select:focus-visible,input:focus-visible,button:focus-visible{
+  outline:2px solid var(--ink);outline-offset:2px;
+}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.95rem;line-height:1.45}
+.check input{margin-top:5px;flex:0 0 auto;accent-color:var(--allow)}
+
+button.go{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:1.05rem;
+  background:var(--ink);color:var(--ground);
+  border:0;border-radius:3px;
+  padding:15px 22px;
+  cursor:pointer;
+  width:100%;
+  transition:opacity .15s ease;
+}
+button.go:hover{opacity:.86}
+
+/* ---------- verdict ---------- */
+#out{margin-top:44px;scroll-margin-top:20px}
+.verdict{
+  border-top:5px solid currentColor;
+  border-bottom:2px solid currentColor;
+  padding:22px 0 24px;
+  margin-bottom:30px;
+}
+.verdict.allow{color:var(--allow)}
+.verdict.deny{color:var(--deny)}
+.verdict.caution{color:var(--caution)}
+.verdict .stamp{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+  font-size:clamp(1.9rem,6.5vw,2.9rem);
+  line-height:1;
+  margin:8px 0 12px;
+  text-wrap:balance;
+}
+.verdict .why{color:var(--ink);font-size:1.05rem;max-width:58ch;margin:0}
+.verdict .why strong{font-weight:600}
+
+.figures{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--rule);border:1px solid var(--rule);border-radius:3px;
+  overflow:hidden;margin:26px 0 32px;
+}
+@media (max-width:560px){.figures{grid-template-columns:1fr}}
+.fig{background:var(--surface);padding:14px 15px}
+.fig .k{color:var(--faint);margin-bottom:6px;display:block}
+.fig .v{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;font-size:1.32rem;font-weight:600;line-height:1.15}
+.fig .v.bad{color:var(--deny)}
+.fig .v.good{color:var(--allow)}
+
+/* ---------- gate ---------- */
+.gate{
+  border:1px solid var(--rule-strong);
+  border-radius:3px;
+  background:var(--surface);
+  padding:26px 24px;
+  box-shadow:var(--shadow);
+}
+.gate h2{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  font-size:1.5rem;margin:6px 0 10px;
+}
+.gate p{margin:0 0 16px;color:var(--muted);max-width:56ch}
+.manifest{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:9px}
+.manifest li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:.97rem;align-items:start}
+.manifest li::before{content:"";width:9px;height:9px;margin-top:8px;background:var(--lock);border-radius:1px}
+.buy{
+  display:inline-block;text-decoration:none;text-align:center;
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:1.02rem;
+  background:var(--lock);color:var(--lock-ink);
+  padding:14px 26px;border-radius:3px;width:100%;
+}
+.buy:hover{opacity:.88}
+.code-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+@media (max-width:480px){.code-row{grid-template-columns:1fr}}
+.code-row input{font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.code-row button{
+  font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  background:transparent;color:var(--ink);border:1px solid var(--rule-strong);border-radius:3px;padding:10px 20px;cursor:pointer;
+}
+.code-err{color:var(--deny);font-size:.88rem;margin:10px 0 0;min-height:1.2em}
+
+/* ---------- report ---------- */
+.report{display:none}
+.report.open{display:block}
+.report h2{
+  font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;
+  border-bottom:1px solid var(--rule-strong);padding-bottom:8px;margin:38px 0 16px;
+}
+.report h2:first-child{margin-top:0}
+.report p{margin:0 0 14px;max-width:64ch}
+.report ul{margin:0 0 16px;padding-left:20px;max-width:64ch}
+.report li{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin-bottom:18px}
+.tscroll{overflow-x:auto;margin-bottom:18px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{font-family:"Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:.76rem;color:var(--muted);font-weight:600}
+td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.letter{
+  background:var(--surface-2);border:1px solid var(--rule);border-radius:3px;
+  padding:20px;font-family:"IBM Plex Mono",monospace;font-size:.82rem;line-height:1.75;
+  white-space:pre-wrap;overflow-x:auto;
+}
+.copy{
+  margin-top:10px;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  background:transparent;color:var(--ink);border:1px solid var(--rule-strong);border-radius:3px;padding:9px 18px;cursor:pointer;
+}
+
+/* ---------- footer ---------- */
+footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--ink);font-size:.86rem;color:var(--muted)}
+footer p{max-width:64ch;margin:0 0 12px}
+footer a{color:var(--ink)}
+.srcs{display:grid;gap:5px;margin-top:14px}
+.srcs a{font-size:.83rem;color:var(--muted)}
+.hide{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="mast-row">
+    <h1>RentCheck<span class="thin"> LA</span></h1>
+    <div class="mast-meta sig">
+      <div>Rates current</div>
+      <div>28 Aug 2026</div>
+    </div>
+  </div>
+  <p class="deck">Three different rent laws cover Los Angeles, and which one applies to you depends on your street, the year your building went up, and how many units sit on the lot. Answer six questions and find out whether the increase you were handed is over the legal cap.</p>
+</header>
+
+<div class="ladder" id="ladder">
+  <div class="rung" data-law="RSO">
+    <span class="tier">1st</span>
+    <span class="who">City of LA Rent Stabilization Ordinance</span>
+    <span class="cap">3.000%</span>
+  </div>
+  <div class="rung" data-law="RSTPO">
+    <span class="tier">1st</span>
+    <span class="who">LA County Rent Stabilization &amp; Tenant Protections</span>
+    <span class="cap">1.919%</span>
+  </div>
+  <div class="rung" data-law="AB1482">
+    <span class="tier">2nd</span>
+    <span class="who">California Tenant Protection Act (AB 1482)</span>
+    <span class="cap">8.700%</span>
+  </div>
+  <div class="rung" data-law="NONE">
+    <span class="tier">—</span>
+    <span class="who">No rent cap applies</span>
+    <span class="cap">no limit</span>
+  </div>
+</div>
+<p class="ladder-note">A local ordinance always beats the state cap. AB 1482 only steps in where no local rule reaches your unit.</p>
+
+<form id="f" novalidate>
+  <fieldset>
+    <legend>The unit</legend>
+    <div class="field">
+      <label for="juris">Where is the unit?</label>
+      <select id="juris">
+        <option value="">Choose one</option>
+        <option value="city">Inside the City of Los Angeles</option>
+        <option value="uninc">Unincorporated LA County</option>
+        <option value="other">Another city in LA County</option>
+        <option value="unsure">Not sure</option>
+      </select>
+      <span class="hint">Unincorporated means no city government: East LA, Altadena, Ladera Heights, Hacienda Heights, Marina del Rey and similar. A Los Angeles mailing address does not always mean City of LA.</span>
+    </div>
+    <div class="field">
+      <label for="built">When was the building first occupied?</label>
+      <select id="built">
+        <option value="">Choose one</option>
+        <option value="pre78">On or before October 1, 1978</option>
+        <option value="78to95">Between October 2, 1978 and February 1, 1995</option>
+        <option value="95to15">After February 1, 1995, but more than 15 years ago</option>
+        <option value="new">Within the last 15 years</option>
+        <option value="unsure">Not sure</option>
+      </select>
+      <span class="hint">The certificate of occupancy date, not the year you moved in.</span>
+    </div>
+    <div class="field">
+      <label for="type">What kind of unit is it?</label>
+      <select id="type">
+        <option value="">Choose one</option>
+        <option value="multi">Apartment in a building with two or more units</option>
+        <option value="sfh">Single-family house, the only home on the lot</option>
+        <option value="condo">Condo or townhome</option>
+        <option value="ownerduplex">Duplex where the owner lives in the other unit</option>
+        <option value="adu">ADU or converted garage unit</option>
+        <option value="mobile">Mobilehome you rent in a park</option>
+      </select>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="corp">
+      <label for="corp">The owner is a corporation, LLC, or real estate investment trust rather than a person or family trust</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>The increase</legend>
+    <div class="pair">
+      <div class="field">
+        <label for="cur">Current monthly rent</label>
+        <input type="number" id="cur" min="0" step="1" inputmode="numeric" placeholder="2100">
+      </div>
+      <div class="field">
+        <label for="new">Proposed new monthly rent</label>
+        <input type="number" id="new" min="0" step="1" inputmode="numeric" placeholder="2400">
+      </div>
+    </div>
+    <div class="pair">
+      <div class="field">
+        <label for="noticed">Date you received the notice <span class="hint">(optional)</span></label>
+        <input type="date" id="noticed">
+      </div>
+      <div class="field">
+        <label for="effect">Date the new rent starts <span class="hint">(optional)</span></label>
+        <input type="date" id="effect">
+      </div>
+    </div>
+    <div class="field">
+      <label for="last">Date of your last rent increase <span class="hint">(optional)</span></label>
+      <input type="date" id="last">
+    </div>
+  </fieldset>
+
+  <button class="go" type="submit">Check this increase</button>
+</form>
+
+<div id="out"></div>
+
+<footer>
+  <p><strong>This is information, not legal advice.</strong> RentCheck LA reads the published rate bulletins and coverage rules and does the arithmetic. It cannot see your lease, your registration status, or your building's records, and rent rules change by ordinance several times a year. Confirm anything you plan to act on with the agency that governs your unit, or with a tenant attorney, before you rely on it.</p>
+  <p class="sig" style="color:var(--faint);margin-top:18px">Sources checked 28 August 2026</p>
+  <div class="srcs">
+    <a href="https://housing.lacity.gov/rso-rent-increase-calculator" target="_blank" rel="noopener">LA Housing Department — RSO rent increase calculator and current 3% rate</a>
+    <a href="https://housing.lacity.gov/residents/what-is-covered-under-the-rso" target="_blank" rel="noopener">LA Housing Department — what is covered under the RSO</a>
+    <a href="https://dcba.lacounty.gov/rentstabilizationprogram/" target="_blank" rel="noopener">LA County Consumer &amp; Business Affairs — Rent Stabilization Program rates</a>
+    <a href="https://dcba.lacounty.gov/portfolio/rent-increases/" target="_blank" rel="noopener">LA County Consumer &amp; Business Affairs — rent increases and AB 1482 rate</a>
+    <a href="https://codes.findlaw.com/ca/civil-code/civ-sect-827/" target="_blank" rel="noopener">California Civil Code section 827 — notice periods for rent increases</a>
+  </div>
+</footer>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURE THESE TWO LINES, THEN REPUBLISH
+   ============================================================ */
+var STRIPE_LINK = "https://buy.stripe.com/3cI28s1FY7HJa8uaa0aEE0c";
+var ACCESS_CODE = "RENTCHECK-LA";
+/* ============================================================ */
+
+var RATES = {
+  RSO:   {pct:3.0,     name:"City of LA Rent Stabilization Ordinance", short:"RSO",   window:"July 1, 2026 through June 30, 2027", agency:"LA Housing Department (LAHD)"},
+  RSTPO: {pct:1.919,   name:"LA County Rent Stabilization and Tenant Protections Ordinance", short:"RSTPO", window:"July 1, 2026 through June 30, 2027", agency:"LA County Dept. of Consumer and Business Affairs (DCBA)"},
+  AB1482:{pct:8.7,     name:"California Tenant Protection Act", short:"AB 1482", window:"August 1, 2026 through July 31, 2027", agency:"California Civil Code section 1947.12"}
+};
+
+var S = {};
+
+function money(n){return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pct(n){return n.toFixed(3).replace(/0+$/,"").replace(/\.$/,"") + "%";}
+function days(a,b){return Math.round((b-a)/86400000);}
+
+function determine(v){
+  var out = {law:null, note:"", unsure:false};
+
+  if(v.juris === "unsure" || v.built === "unsure"){
+    out.unsure = true;
+  }
+
+  if(v.juris === "city"){
+    var rsoType = (v.type==="multi"||v.type==="condo"||v.type==="adu"||v.type==="mobile"||v.type==="ownerduplex");
+    if(v.built==="pre78" && rsoType){ out.law="RSO"; return out; }
+    if(v.built==="pre78" && v.type==="sfh"){
+      out.note="A single-family house standing alone on its lot is outside the RSO even when it predates October 1978. It may still be covered by the city Just Cause Ordinance for evictions.";
+    }
+  }
+
+  if(v.juris === "uninc"){
+    var covered = (v.type==="multi"||v.type==="adu"||v.type==="ownerduplex"||v.type==="mobile");
+    var oldEnough = (v.built==="pre78" || v.built==="78to95");
+    if(covered && (oldEnough || v.type==="mobile")){ out.law="RSTPO"; return out; }
+    if((v.type==="sfh"||v.type==="condo")){
+      out.note="In unincorporated LA County, single-family homes and condos get eviction protections under the RSTPO but no rent cap, so the state law is what limits the increase.";
+    }
+  }
+
+  if(v.juris === "other"){
+    out.note="Your city may run its own rent ordinance. Santa Monica, West Hollywood, Beverly Hills, Culver City, Inglewood, Pasadena, Bell Gardens and Commerce all have local caps that are usually tighter than the state law. Check with your city before relying on the state figure below.";
+  }
+
+  /* AB 1482 exemption screen */
+  if(v.built === "new"){
+    out.law="NONE";
+    out.note=(out.note?out.note+" ":"")+"Buildings finished within the last 15 years are exempt from AB 1482 on a rolling basis, and this one is too new for either local ordinance.";
+    return out;
+  }
+  if(v.type === "ownerduplex"){
+    out.law="NONE";
+    out.note=(out.note?out.note+" ":"")+"A two-unit property where the owner lives in the other unit is exempt from the AB 1482 rent cap.";
+    return out;
+  }
+  if((v.type==="sfh" || v.type==="condo") && !v.corp){
+    out.law="NONE";
+    out.note=(out.note?out.note+" ":"")+"Single-family homes and condos owned by a person rather than a corporation are exempt from the AB 1482 cap, but only if the landlord gave you the written exemption notice quoting Civil Code section 1947.12. Without that notice in your file, the exemption does not hold and the 8.7% cap applies.";
+    return out;
+  }
+
+  out.law="AB1482";
+  return out;
+}
+
+function paintLadder(law){
+  var rungs = document.querySelectorAll("#ladder .rung");
+  for(var i=0;i<rungs.length;i++){
+    rungs[i].classList.toggle("on", rungs[i].getAttribute("data-law") === law);
+  }
+}
+
+document.getElementById("f").addEventListener("submit", function(e){
+  e.preventDefault();
+  var v = {
+    juris: document.getElementById("juris").value,
+    built: document.getElementById("built").value,
+    type:  document.getElementById("type").value,
+    corp:  document.getElementById("corp").checked,
+    cur:   parseFloat(document.getElementById("cur").value),
+    nw:    parseFloat(document.getElementById("new").value),
+    noticed: document.getElementById("noticed").value,
+    effect:  document.getElementById("effect").value,
+    last:    document.getElementById("last").value
+  };
+
+  var out = document.getElementById("out");
+
+  if(!v.juris || !v.built || !v.type || !(v.cur>0) || !(v.nw>0)){
+    out.innerHTML = '<div class="verdict caution"><span class="sig">Incomplete</span>'+
+      '<div class="stamp">Fill in the first six answers</div>'+
+      '<p class="why">Location, build date, unit type and both rent figures are all needed before the cap can be identified.</p></div>';
+    out.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+
+  var d = determine(v);
+  var law = d.law;
+  paintLadder(law);
+  S = {v:v, d:d, law:law};
+
+  var raise = v.nw - v.cur;
+  var raisePct = (raise / v.cur) * 100;
+  var html = "";
+
+  if(law === "NONE"){
+    S.cap = null;
+    html += '<div class="verdict caution"><span class="sig">Result</span>'+
+      '<div class="stamp">No rent cap reaches this unit</div>'+
+      '<p class="why">Based on what you entered, neither local ordinance covers the unit and it clears an AB 1482 exemption, so there is no percentage ceiling on the increase. '+
+      'Notice timing and the anti-retaliation rules still apply.</p></div>';
+    html += '<div class="figures">'+
+      '<div class="fig"><span class="k sig">Increase asked</span><span class="v">'+money(raise)+'</span></div>'+
+      '<div class="fig"><span class="k sig">As a percentage</span><span class="v">'+raisePct.toFixed(2)+'%</span></div>'+
+      '<div class="fig"><span class="k sig">Cap that applies</span><span class="v">none</span></div>'+
+      '</div>';
+  } else {
+    var r = RATES[law];
+    var maxRent = v.cur * (1 + r.pct/100);
+    var over = v.nw - maxRent;
+    S.cap = r; S.maxRent = maxRent; S.over = over; S.raise = raise; S.raisePct = raisePct;
+    var legal = over <= 0.005;
+
+    html += '<div class="verdict '+(legal?"allow":"deny")+'"><span class="sig">Result under '+r.short+'</span>'+
+      '<div class="stamp">'+(legal
+        ? "This increase is within the cap"
+        : "This increase is over the legal cap")+'</div>'+
+      '<p class="why">Your unit falls under the <strong>'+r.name+'</strong>, which allows <strong>'+pct(r.pct)+'</strong> for '+r.window+'. '+
+      (legal
+        ? 'The rent you were quoted lands at or below that ceiling.'
+        : 'The most your landlord can charge from your current rent is <strong>'+money(maxRent)+'</strong>, and you were quoted '+money(v.nw)+'.')+
+      '</p></div>';
+
+    html += '<div class="figures">'+
+      '<div class="fig"><span class="k sig">Legal maximum rent</span><span class="v good">'+money(maxRent)+'</span></div>'+
+      '<div class="fig"><span class="k sig">You were quoted</span><span class="v'+(legal?"":" bad")+'">'+money(v.nw)+'</span></div>'+
+      '<div class="fig"><span class="k sig">'+(legal?"Room left under cap":"Over the cap by")+'</span><span class="v'+(legal?" good":" bad")+'">'+money(Math.abs(over))+'</span></div>'+
+      '</div>';
+  }
+
+  if(d.note){
+    html += '<p style="color:var(--muted);font-size:.95rem;max-width:62ch;margin:-14px 0 30px">'+d.note+'</p>';
+  }
+  if(d.unsure){
+    html += '<p style="color:var(--caution);font-size:.95rem;max-width:62ch;margin:-14px 0 30px">You answered "not sure" on at least one question, so treat this as provisional. The full report explains how to look both answers up in about five minutes.</p>';
+  }
+
+  html += gateHTML();
+  html += '<div class="report" id="rep">'+reportHTML()+'</div>';
+
+  out.innerHTML = html;
+  wireGate();
+  if(sessionStorage.getItem("rc_paid") === "1"){ openReport(); }
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+function gateHTML(){
+  return '<div class="gate" id="gate">'+
+    '<span class="sig" style="color:var(--faint)">Full report — $9</span>'+
+    '<h2>The paperwork version</h2>'+
+    '<p>The verdict above tells you whether the number is legal. The report tells you what to do about it, in a form you can hand to your landlord or attach to a complaint.</p>'+
+    '<ul class="manifest">'+
+      '<li>The arithmetic written out, so a landlord can check it line by line</li>'+
+      '<li>Whether the notice you got gave you enough days under Civil Code 827</li>'+
+      '<li>The once-in-twelve-months rule checked against your last increase</li>'+
+      '<li>The separate monthly surcharges a landlord may and may not add</li>'+
+      '<li>What registration your landlord must have completed before raising rent at all</li>'+
+      '<li>Where to file, and what the agency will ask you for</li>'+
+      '<li>A dated letter to your landlord, filled in with your figures, ready to copy</li>'+
+    '</ul>'+
+    '<a class="buy" href="'+STRIPE_LINK+'" target="_blank" rel="noopener">Pay $9 and get the code</a>'+
+    '<p class="sig" style="margin:20px 0 0;color:var(--faint)">Already paid?</p>'+
+    '<div class="code-row" style="border-top:0;padding-top:8px;margin-top:6px">'+
+      '<input type="text" id="code" placeholder="Enter your code" autocomplete="off" spellcheck="false">'+
+      '<button type="button" id="unlockBtn">Open report</button>'+
+    '</div>'+
+    '<p class="code-err" id="codeErr"></p>'+
+  '</div>';
+}
+
+function wireGate(){
+  var btn = document.getElementById("unlockBtn");
+  var inp = document.getElementById("code");
+  if(!btn) return;
+  function tryCode(){
+    var val = (inp.value||"").trim().toUpperCase();
+    if(val === ACCESS_CODE.trim().toUpperCase()){
+      sessionStorage.setItem("rc_paid","1");
+      openReport();
+    } else {
+      document.getElementById("codeErr").textContent = "That code did not match. Codes appear on the Stripe confirmation screen right after payment.";
+    }
+  }
+  btn.addEventListener("click", tryCode);
+  inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); tryCode(); } });
+}
+
+function openReport(){
+  var g = document.getElementById("gate");
+  var r = document.getElementById("rep");
+  if(g) g.classList.add("hide");
+  if(r) r.classList.add("open");
+}
+
+function reportHTML(){
+  var v = S.v, law = S.law, r = S.cap, h = "";
+  var today = new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+
+  /* --- arithmetic --- */
+  h += '<h2>1. The arithmetic</h2>';
+  if(r){
+    h += '<div class="tscroll"><table>'+
+      '<tr><th>Line</th><th style="text-align:right">Amount</th></tr>'+
+      '<tr><td>Current monthly rent</td><td class="n">'+money(v.cur)+'</td></tr>'+
+      '<tr><td>Allowable increase, '+r.short+', '+r.window+'</td><td class="n">'+pct(r.pct)+'</td></tr>'+
+      '<tr><td>Dollar value of that increase</td><td class="n">'+money(v.cur*r.pct/100)+'</td></tr>'+
+      '<tr><td><strong>Highest lawful new rent</strong></td><td class="n"><strong>'+money(S.maxRent)+'</strong></td></tr>'+
+      '<tr><td>Rent your landlord asked for</td><td class="n">'+money(v.nw)+'</td></tr>'+
+      '<tr><td><strong>'+(S.over>0?"Amount over the cap, per month":"Room remaining under the cap")+'</strong></td><td class="n"><strong>'+money(Math.abs(S.over))+'</strong></td></tr>'+
+      (S.over>0 ? '<tr><td><strong>Overcharge across twelve months</strong></td><td class="n"><strong>'+money(S.over*12)+'</strong></td></tr>' : '')+
+      '</table></div>';
+    h += '<p>The percentage is applied to the rent you are lawfully paying now, not to market rate and not to what a comparable unit down the street rents for. Any surcharges listed in section 4 sit outside this calculation and are added separately.</p>';
+  } else {
+    h += '<p>No percentage cap applies to this unit on the answers you gave, so there is no ceiling to compute. The increase asked for is '+money(S.v.nw - S.v.cur)+' per month, which is '+(((S.v.nw-S.v.cur)/S.v.cur)*100).toFixed(2)+'% of your current rent. The rest of this report covers the rules that still bind your landlord even without a cap.</p>';
+  }
+
+  /* --- notice --- */
+  h += '<h2>2. Did the notice give you enough time</h2>';
+  var raisePctNow = ((v.nw - v.cur)/v.cur)*100;
+  var needed = raisePctNow > 10 ? 90 : 30;
+  h += '<p>California Civil Code section 827(b) sets the floor for how much warning you get. An increase of 10% or less needs <strong>30 days</strong> written notice, and anything above 10% needs <strong>90 days</strong>. The 10% is measured against the rent you were charged at any point in the twelve months before the new rent starts, adding together every increase in that same window, so two smaller raises in one year can cross the line together even though neither does alone. Your increase works out to '+raisePctNow.toFixed(2)+'%, so the notice period required here is <strong>'+needed+' days</strong>.</p>';
+  if(v.noticed && v.effect){
+    var d1 = new Date(v.noticed+"T00:00:00"), d2 = new Date(v.effect+"T00:00:00");
+    var gap = days(d1,d2);
+    h += '<p>You entered a notice date of '+d1.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+' and a start date of '+d2.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+', which is <strong>'+gap+' days</strong>. '+
+      (gap >= needed
+        ? 'That satisfies the '+needed+'-day requirement.'
+        : 'That is <strong>'+(needed-gap)+' days short</strong> of the '+needed+' days required, which means the notice is defective on timing alone, separately from any question about the amount.')+'</p>';
+  } else {
+    h += '<p>You left the notice dates blank. Count calendar days from the day you received the notice to the day the new rent starts, and compare against the '+needed+'-day figure above. Code of Civil Procedure section 1013 adds time when the notice is served by mail rather than handed to you, five days for mail sent within California.</p>';
+  }
+
+  /* --- 12 month --- */
+  h += '<h2>3. The once-in-twelve-months rule</h2>';
+  if(law === "RSO"){
+    h += '<p>Under the RSO your landlord may raise the rent once in any twelve-month period, and the clock runs from the effective date of the last increase, not from your lease anniversary.</p>';
+  } else if(law === "RSTPO"){
+    h += '<p>Under the county ordinance one increase is allowed in any twelve-month period, and the unit must be registered with DCBA before any increase takes effect.</p>';
+  } else if(law === "AB1482"){
+    h += '<p>AB 1482 allows no more than two increases in any twelve-month period, and the two together still cannot exceed the '+pct(RATES.AB1482.pct)+' annual cap. Splitting a large jump into two notices does not create extra room.</p>';
+  } else {
+    h += '<p>With no cap in force there is no statutory frequency limit, though your lease may set one. Read the lease term before assuming a mid-term increase is permitted, since a fixed-term lease usually locks the rent until it expires.</p>';
+  }
+  if(v.last){
+    var dl = new Date(v.last+"T00:00:00");
+    var dEff = v.effect ? new Date(v.effect+"T00:00:00") : new Date();
+    var gap2 = days(dl,dEff);
+    h += '<p>Your last increase was '+dl.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})+', which is <strong>'+gap2+' days</strong> before the new rent starts. '+
+      (gap2 >= 365 ? 'That clears twelve months.' : 'That is inside twelve months, so this increase is <strong>premature</strong> under the frequency rule regardless of the amount.')+'</p>';
+  }
+
+  /* --- surcharges --- */
+  h += '<h2>4. Surcharges that sit outside the cap</h2>';
+  if(law === "RSO"){
+    h += '<ul>'+
+      '<li>A <strong>$1.61 per month</strong> RSO registration surcharge and a <strong>$2.83 per month</strong> SCEP inspection surcharge may be passed through, but only after the landlord has registered the unit and given you written notice.</li>'+
+      '<li>The old percentage add-on for gas and electric service was eliminated on February 2, 2026. A landlord adding an extra 1% or 2% for utilities on a 2026 notice is quoting a rule that no longer exists.</li>'+
+      '<li>The additional 10% for extra occupants was eliminated on the same date.</li>'+
+      '<li>Capital improvement and rehabilitation pass-throughs require a separate application to LAHD and an order in the landlord’s favor. Absent that order, they cannot appear on your notice.</li>'+
+    '</ul>';
+  } else if(law === "RSTPO"){
+    h += '<ul>'+
+      '<li>The base allowance is <strong>'+pct(RATES.RSTPO.pct)+'</strong>, set at 60% of the change in the consumer price index.</li>'+
+      '<li>A landlord who qualifies as a <strong>small property landlord</strong> may take <strong>2.919%</strong>, but only after filing an annual self-certification with DCBA and disclosing it to you. Ask to see the certification.</li>'+
+      '<li>A registered <strong>luxury unit</strong> allowance of <strong>3.919%</strong> exists and carries its own disclosure requirement.</li>'+
+      '<li>If your notice quotes the higher tier with no disclosure attached, the general rate is what applies.</li>'+
+    '</ul>';
+  } else {
+    h += '<ul>'+
+      '<li>AB 1482 caps the rent itself. New mandatory fees introduced alongside an increase, for parking or storage you already had, can operate as a disguised rent increase and count toward the cap.</li>'+
+      '<li>A landlord claiming an exemption for a single-family home or condo must have given you a written notice quoting Civil Code section 1947.12. No notice, no exemption.</li>'+
+    '</ul>';
+  }
+
+  /* --- registration --- */
+  h += '<h2>5. What your landlord had to do first</h2>';
+  if(law === "RSO"){
+    h += '<p>A City of LA landlord must have a current RSO registration and a valid registration statement for the unit before collecting any increase. An unregistered unit cannot lawfully have its rent raised, and rent collected during a lapse can be recoverable. LAHD will confirm registration status for your address on request.</p>';
+  } else if(law === "RSTPO"){
+    h += '<p>Units covered by the county ordinance must be registered with DCBA, and the annual registration must be current at the time the increase takes effect. DCBA can tell you whether your address is registered.</p>';
+  } else {
+    h += '<p>There is no registration regime under state law. The binding requirements are the written notice, the timing, and where an exemption is claimed, the exemption notice quoting Civil Code section 1947.12.</p>';
+  }
+
+  /* --- where to file --- */
+  h += '<h2>6. Where to take it</h2>';
+  if(law === "RSO"){
+    h += '<p>Complaints about a City of LA rent increase go to the <a href="https://housing.lacity.gov/" target="_blank" rel="noopener">Los Angeles Housing Department</a>. Have ready: the written notice, proof of the date you received it, your current lease, and twelve months of rent receipts or bank records showing what you have been paying.</p>';
+  } else if(law === "RSTPO"){
+    h += '<p>Complaints about an unincorporated county unit go to the <a href="https://dcba.lacounty.gov/rentstabilizationprogram/" target="_blank" rel="noopener">LA County Department of Consumer and Business Affairs</a>. Have ready: the written notice, your lease, and a rent payment history for the past twelve months.</p>';
+  } else {
+    h += '<p>AB 1482 has no single enforcement agency, so it is enforced between the parties. Practically that means a written objection first, then a tenant attorney or a local legal aid organization if the landlord holds the position. Keep every notice and every payment record.</p>';
+  }
+  h += '<p>Send your objection in writing and keep a copy. A dated written objection preserves the timeline whether or not anything else follows, and it usually resolves the arithmetic errors, which are the most common cause of an over-cap notice.</p>';
+
+  /* --- letter --- */
+  h += '<h2>7. Letter to your landlord</h2>';
+  h += '<p>Copy this, fill in the four bracketed items, and send it by email and by mail on the same day.</p>';
+  var lawName = r ? r.name : "the applicable rules";
+  var letterBody;
+  if(r && S.over > 0){
+    letterBody =
+      today+"\n\n"+
+      "[Your name]\n[Unit address]\n\n"+
+      "To [landlord or property manager name],\n\n"+
+      "I received your notice raising the rent on the above unit from "+money(v.cur)+" to "+money(v.nw)+" per month. I am writing to object to the amount.\n\n"+
+      "This unit is covered by the "+lawName+". The allowable annual increase for "+r.window+" is "+pct(r.pct)+". Applied to my current rent of "+money(v.cur)+", that permits a new rent of no more than "+money(S.maxRent)+". The notice asks for "+money(v.nw)+", which exceeds the cap by "+money(S.over)+" per month, or "+money(S.over*12)+" over twelve months.\n\n"+
+      "I am asking you to withdraw the notice and reissue it at "+money(S.maxRent)+" or less. Please also confirm in writing that the unit's registration is current for this period.\n\n"+
+      "I intend to keep paying rent on time and I am not disputing anything other than the amount of this increase. If I do not hear back within fourteen days I will raise the matter with "+(r.agency)+".\n\n"+
+      "Please confirm receipt of this letter.\n\n"+
+      "Sincerely,\n[Your name]\n[Phone] / [Email]";
+  } else if(r){
+    letterBody =
+      today+"\n\n"+
+      "[Your name]\n[Unit address]\n\n"+
+      "To [landlord or property manager name],\n\n"+
+      "I received your notice raising the rent on the above unit from "+money(v.cur)+" to "+money(v.nw)+" per month, and I am acknowledging it in writing for both our records.\n\n"+
+      "I understand this unit to be covered by the "+lawName+", under which the allowable increase for "+r.window+" is "+pct(r.pct)+", permitting a rent of up to "+money(S.maxRent)+". The amount noticed is within that limit.\n\n"+
+      "Please confirm in writing that the unit's registration is current for this period, and that no additional surcharges beyond those permitted by ordinance will be added.\n\n"+
+      "Sincerely,\n[Your name]\n[Phone] / [Email]";
+  } else {
+    letterBody =
+      today+"\n\n"+
+      "[Your name]\n[Unit address]\n\n"+
+      "To [landlord or property manager name],\n\n"+
+      "I received your notice raising the rent on the above unit from "+money(v.cur)+" to "+money(v.nw)+" per month.\n\n"+
+      "Before the new amount takes effect, please confirm in writing the basis on which this unit is exempt from local and state rent caps, including the date the certificate of occupancy was issued and, if you are claiming the single-family or condominium exemption, a copy of the written notice required by California Civil Code section 1947.12.\n\n"+
+      "Please also confirm the date this notice was served and the date the new rent begins, so that the notice period under Civil Code section 827 can be verified.\n\n"+
+      "Sincerely,\n[Your name]\n[Phone] / [Email]";
+  }
+  h += '<div class="letter" id="letterBox">'+letterBody.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>';
+  h += '<button class="copy" type="button" onclick="copyLetter(this)">Copy letter</button>';
+
+  h += '<h2>8. If you answered "not sure"</h2>';
+  h += '<ul>'+
+    '<li><strong>Which jurisdiction:</strong> search your address on the LA County Registrar district lookup or the City of LA NeighborhoodInfo tool. If no city is named as the jurisdiction, you are in unincorporated county.</li>'+
+    '<li><strong>Build date:</strong> the LA County Assessor parcel record lists the year built for any address, free and without an account. For City of LA units the LADBS permit record shows the certificate of occupancy date.</li>'+
+    '<li>Rerun the check once you have both, since the jurisdiction and the build date are the two answers that move the result the most.</li>'+
+  '</ul>';
+
+  return h;
+}
+
+function copyLetter(btn){
+  var t = document.getElementById("letterBox").innerText;
+  navigator.clipboard.writeText(t).then(function(){
+    btn.textContent = "Copied";
+    setTimeout(function(){ btn.textContent = "Copy letter"; }, 1800);
+  }, function(){
+    btn.textContent = "Select and copy manually";
+  });
+}
+</script>
+</body>
+</html>
